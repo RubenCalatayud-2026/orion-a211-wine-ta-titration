@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orion Star A211 pH Logger &amp; Wine TA Titration (Online Web App)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --accent: #a855f7;
+      --wine: #be123c;
+      --wine-soft: rgba(190, 18, 60, 0.16);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #31102f 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #be123c);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge.online {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .badge.serial-ok {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .badge.serial-warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover { background: #334155; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.primary {
+      background: var(--primary);
+      color: #082f49;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: #7dd3fc; }
+
+    button.wine {
+      background: var(--wine);
+      color: #fff;
+      border-color: #e11d48;
+    }
+    button.wine:hover { background: #e11d48; }
+
+    button.success {
+      background: #16a34a;
+      color: #fff;
+      border-color: #22c55e;
+    }
+    button.success:hover { background: #22c55e; }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.28); }
+
+    .live-readout {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .metric-box .k {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .metric-box .v {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .metric-box.ph .v { color: var(--primary); }
+    .metric-box.ta .v { color: #fb7185; }
+
+    .notice {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 9px 11px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .notice.warn {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .canvas-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 290px;
+      display: block;
+    }
+
+    .formula-box {
+      background: var(--bg);
+      border-left: 3px solid var(--wine);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .tag-endpoint {
+      background: var(--wine-soft);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .serial-log {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      background: #090d16;
+      color: #94a3b8;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      height: 92px;
+      overflow-y: auto;
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+
+    /* Inline SVG Equipment Preview for self-contained GitHub Pages hosting */
+    .equip-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      header, .no-print { display: none !important; }
+      main { display: block; padding: 0; }
+      .card { border: 1px solid #ccc; background: #fff; color: #000; break-inside: avoid; }
+      .canvas-wrap, .formula-box, .live-readout, .metric-box { background: #f8fafc; color: #000; border-color: #cbd5e1; }
+      th, td { border-color: #cbd5e1; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">A211</div>
+    <div>
+      <h1>Orion Star A211 pH Logger &amp; Wine TA Titration</h1>
+      <p>Hosted Web Edition &bull; USB Serial Print Capture, Barcode Sample ID &amp; Tartaric Acid Endpoint Analysis</p>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge online"><span class="dot"></span> GitHub Pages Online Ready (v11 Web)</span>
+    <span id="serialSupportBadge" class="badge serial-ok"><span class="dot"></span> Checking Web Serial...</span>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT COLUMN: Hardware, Barcode & Titration Controls -->
+  <section>
+    <div class="card no-print">
+      <h2>1. Benchtop Hardware &amp; Sample ID</h2>
+
+      <div class="equip-banner">
+        <!-- Self-contained vector schematic (zero external image 404s on GitHub Pages) -->
+        <svg id="equipSchematic" width="96" height="54" viewBox="0 0 96 54" xmlns="http://www.w3.org/2000/svg" aria-label="Orion A211 & Titrette Setup">
+          <rect x="2" y="8" width="44" height="38" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="7" y="13" width="34" height="15" rx="2" fill="#0f172a" stroke="#475569"/>
+          <text x="24" y="23" fill="#38bdf8" font-family="monospace" font-size="8" font-weight="bold" text-anchor="middle">pH 3.54</text>
+          <text x="24" y="39" fill="#94a3b8" font-family="sans-serif" font-size="6" text-anchor="middle">ORION A211</text>
+          <line x1="46" y1="27" x2="60" y2="27" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="2,2"/>
+          <rect x="60" y="14" width="34" height="32" rx="4" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
+          <rect x="65" y="18" width="24" height="10" rx="2" fill="#0f172a"/>
+          <text x="77" y="25" fill="#fda4af" font-family="monospace" font-size="7" text-anchor="middle">0.1N NaOH</text>
+          <text x="77" y="39" fill="#94a3b8" font-family="sans-serif" font-size="6" text-anchor="middle">TITRETTE</text>
+        </svg>
+        <div style="font-size:0.78rem; color:var(--muted);">
+          <strong style="color:var(--text);">Thermo Orion Star A211 + BrandTech Titrette</strong><br/>
+          USB Print Stream (9600 baud, 8N1) + HID Barcode Reader
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label for="sampleIdInput">Sample ID (Scan Barcode or Type)</label>
+        <input type="text" id="sampleIdInput" placeholder="e.g., CAB-2026-TANK04" autocomplete="off" />
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="sampleVolInput">Wine Sample Vol (mL)</label>
+          <input type="number" id="sampleVolInput" value="5.0" step="0.1" min="0.1" />
+        </div>
+        <div>
+          <label for="naohNormInput">NaOH Normality (N)</label>
+          <input type="number" id="naohNormInput" value="0.1000" step="0.0001" min="0.001" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="targetPhInput">Endpoint Target (pH)</label>
+          <input type="number" id="targetPhInput" value="8.25" step="0.05" min="7.0" max="9.5" />
+        </div>
+        <div>
+          <label for="dosingStepInput">Titrette Increment (mL)</label>
+          <input type="number" id="dosingStepInput" value="0.50" step="0.05" min="0.01" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="connectSerialBtn" class="primary">Connect A211 USB Serial</button>
+        <button id="disconnectSerialBtn" disabled>Disconnect</button>
+        <button id="simPrintBtn">Simulate A211 Print</button>
+      </div>
+
+      <div id="serialFallbackNotice" class="notice warn" style="display:none;">
+        <strong>Web Serial unavailable in this browser:</strong> Use desktop Chrome/Edge over HTTPS to connect the Orion A211 cable, or use <em>Simulate A211 Print</em> / manual entry below.
+      </div>
+
+      <div class="serial-log" id="serialConsole">[Ready] Hosted over HTTPS. Click "Connect A211 USB Serial" or simulate meter output.</div>
+    </div>
+
+    <div class="card no-print">
+      <h2>2. Titration Dosing &amp; Capture</h2>
+      <div class="grid-2">
+        <div>
+          <label for="currentVolInput">Cumulative NaOH (mL)</label>
+          <input type="number" id="currentVolInput" value="0.00" step="0.05" min="0" />
+        </div>
+        <div>
+          <label for="manualPhInput">Latest / Manual pH</label>
+          <input type="number" id="manualPhInput" value="3.48" step="0.01" min="0" max="14" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="manualTempInput">Temp (&deg;C)</label>
+          <input type="number" id="manualTempInput" value="20.4" step="0.1" />
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button id="addStepVolBtn" style="width:100%;">+ Add Increment</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="logPointBtn" class="wine" style="flex:1;">Log pH &amp; Volume Point</button>
+        <button id="simCurveBtn">Simulate Wine TA Curve</button>
+      </div>
+      <div class="btn-row">
+        <button id="commitSampleBtn" class="success" style="flex:1;">Save Run to Sample Ledger</button>
+        <button id="resetRunBtn" class="danger">Clear Current Curve</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN: Live Analysis, Titration Curve & Export Reports -->
+  <section>
+    <div class="card">
+      <h2>
+        <span>3. Live Titration Curve &amp; Tartaric Acid Endpoint</span>
+        <span id="endpointStatusBadge" class="tag-endpoint">Awaiting Endpoint (pH 8.25)</span>
+      </h2>
+
+      <div class="live-readout">
+        <div class="metric-box ph">
+          <div class="k">Current pH / Temp</div>
+          <div class="v" id="livePhDisplay">3.48 <span style="font-size:0.9rem;color:var(--muted);">@ 20.4&deg;C</span></div>
+        </div>
+        <div class="metric-box ta">
+          <div class="k">Estimated TA (g/L Tartaric)</div>
+          <div class="v" id="liveTaDisplay">-- g/L</div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="titrationCanvas" width="820" height="290"></canvas>
+      </div>
+
+      <div class="formula-box" id="formulaDisplay">
+        TA (g/L as Tartaric Acid) = (V_endpoint [mL] &times; N_NaOH &times; 75.0) / V_sample [mL] &nbsp;|&nbsp; Endpoint interpolated at pH 8.25
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>4. Active Titration Points</span>
+        <span style="font-size:0.78rem; color:var(--muted); font-weight:500;" id="pointCountLabel">0 points</span>
+      </h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>NaOH Vol (mL)</th>
+              <th>pH</th>
+              <th>Temp (&deg;C)</th>
+              <th>&Delta;pH / &Delta;V</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="pointsTableBody">
+            <tr><td colspan="6" style="color:var(--muted); text-align:center;">No titration points logged yet. Press PRINT on Orion A211 or click "Log pH &amp; Volume Point".</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>5. Saved Wine Sample Ledger &amp; Formatted Exports</span>
+        <div class="btn-row no-print" style="margin-top:0;">
+          <button id="exportXlsBtn" class="primary">Export Excel (.XLS)</button>
+          <button id="exportPdfBtn">Print / Save PDF Report</button>
+          <button id="clearLedgerBtn" class="danger">Clear Ledger</button>
+        </div>
+      </h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Sample ID</th>
+              <th>Initial pH</th>
+              <th>Endpoint Vol (mL)</th>
+              <th>NaOH (N)</th>
+              <th>Sample (mL)</th>
+              <th>TA (g/L Tartaric)</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTableBody">
+            <tr><td colspan="7" style="color:var(--muted); text-align:center;">No saved runs in browser storage yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // State persisted in browser localStorage (works seamlessly on GitHub Pages HTTPS origin)
+  const STORAGE_KEY = "orion_a211_wine_ta_ledger_v11";
+  let currentPoints = [];
+  let savedLedger = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  let serialPort = null;
+  let serialReader = null;
+  let keepReading = false;
+
+  // DOM Elements
+  const sampleIdInput = document.getElementById("sampleIdInput");
+  const sampleVolInput = document.getElementById("sampleVolInput");
+  const naohNormInput = document.getElementById("naohNormInput");
+  const targetPhInput = document.getElementById("targetPhInput");
+  const dosingStepInput = document.getElementById("dosingStepInput");
+  const currentVolInput = document.getElementById("currentVolInput");
+  const manualPhInput = document.getElementById("manualPhInput");
+  const manualTempInput = document.getElementById("manualTempInput");
+  const serialConsole = document.getElementById("serialConsole");
+  const livePhDisplay = document.getElementById("livePhDisplay");
+  const liveTaDisplay = document.getElementById("liveTaDisplay");
+  const endpointStatusBadge = document.getElementById("endpointStatusBadge");
+  const formulaDisplay = document.getElementById("formulaDisplay");
+  const pointsTableBody = document.getElementById("pointsTableBody");
+  const ledgerTableBody = document.getElementById("ledgerTableBody");
+  const pointCountLabel = document.getElementById("pointCountLabel");
+  const canvas = document.getElementById("titrationCanvas");
+  const ctx = canvas.getContext("2d");
+
+  // 1. Check Web Serial Support & HTTPS Context
+  function initEnvironmentCheck() {
+    const badge = document.getElementById("serialSupportBadge");
+    const notice = document.getElementById("serialFallbackNotice");
+    if ("serial" in navigator && window.isSecureContext) {
+      badge.className = "badge serial-ok";
+      badge.innerHTML = '<span class="dot"></span> Web Serial API Ready (HTTPS)';
+    } else {
+      badge.className = "badge serial-warn";
+      badge.innerHTML = '<span class="dot"></span> Web Serial Unavailable (Simulation Mode)';
+      notice.style.display = "block";
+      document.getElementById("connectSerialBtn").disabled = true;
+    }
+  }
+
+  function appendLog(msg) {
+    const ts = new Date().toLocaleTimeString();
+    serialConsole.textContent += `\n[${ts}] ${msg}`;
+    serialConsole.scrollTop = serialConsole.scrollHeight;
+  }
+
+  // 2. Parse Orion Star A211 Print Output Line
+  function parseOrionPrintLine(line) {
+    // Typical Orion A211 output contains pH and temperature, e.g., "pH 3.52 20.5 C" or "3.52 pH 20.5C"
+    const phMatch = line.match(/(?:pH\s*[:=]?\s*)?(\d{1,2}\.\d{2,3})(?:\s*pH)?/i);
+    const tempMatch = line.match(/(\d{1,2}\.\d)\s*(?:°?C|C\b)/i);
+    if (phMatch) {
+      const phVal = parseFloat(phMatch[1]);
+      if (phVal >= 0 && phVal <= 14) {
+        manualPhInput.value = phVal.toFixed(2);
+        if (tempMatch) {
+          manualTempInput.value = parseFloat(tempMatch[1]).toFixed(1);
+        }
+        logTitrationPoint(phVal, parseFloat(manualTempInput.value) || 20.0);
+      }
+    }
+  }
+
+  // 3. Web Serial Connection
+  document.getElementById("connectSerialBtn").addEventListener("click", async () => {
+    try {
+      serialPort = await navigator.serial.requestPort();
+      await serialPort.open({ baudRate: 9600, dataBits: 8, stopBits: 1, parity: "none" });
+      document.getElementById("connectSerialBtn").disabled = true;
+      document.getElementById("disconnectSerialBtn").disabled = false;
+      appendLog("Connected to Orion Star A211 (9600 8N1). Press PRINT on meter to capture pH.");
+      keepReading = true;
+      readSerialLoop();
+    } catch (err) {
+      appendLog("Serial connection error: " + err.message);
+    }
+  });
+
+  document.getElementById("disconnectSerialBtn").addEventListener("click", async () => {
+    keepReading = false;
+    if (serialReader) {
+      await serialReader.cancel();
+    }
+    if (serialPort) {
+      await serialPort.close();
+      serialPort = null;
+    }
+    document.getElementById("connectSerialBtn").disabled = false;
+    document.getElementById("disconnectSerialBtn").disabled = true;
+    appendLog("Disconnected from Orion Star A211.");
+  });
+
+  async function readSerialLoop() {
+    const decoder = new TextDecoderStream();
+    serialPort.readable.pipeTo(decoder.writable);
+    serialReader = decoder.readable.getReader();
+    let buffer = "";
+    try {
+      while (keepReading) {
+        const { value, done } = await serialReader.read();
+        if (done) break;
+        if (value) {
+          buffer += value;
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop();
+          for (const l of lines) {
+            const trimmed = l.trim();
+            if (trimmed) {
+              appendLog("RX: " + trimmed);
+              parseOrionPrintLine(trimmed);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      appendLog("Read loop stopped: " + err.message);
+    } finally {
+      serialReader.releaseLock();
+    }
+  }
+
+  // 4. Core Titration Math & Endpoint Interpolation
+  function computeEndpointAnalysis() {
+    const targetPh = parseFloat(targetPhInput.value) || 8.25;
+    const norm = parseFloat(naohNormInput.value) || 0.1;
+    const sampleVol = parseFloat(sampleVolInput.value) || 5.0;
+
+    if (currentPoints.length === 0) {
+      return { endpointVol: null, ta: null, interpolated: false };
+    }
+
+    const sorted = [...currentPoints].sort((a, b) => a.vol - b.vol);
+    let endpointVol = null;
+    let interpolated = false;
+
+    for (let i = 0; i < sorted.length; i++) {
+      if (Math.abs(sorted[i].ph - targetPh) < 0.005) {
+        endpointVol = sorted[i].vol;
+        break;
+      }
+      if (i > 0 && sorted[i - 1].ph < targetPh && sorted[i].ph >= targetPh) {
+        const v1 = sorted[i - 1].vol, p1 = sorted[i - 1].ph;
+        const v2 = sorted[i].vol, p2 = sorted[i].ph;
+        endpointVol = v1 + ((targetPh - p1) / (p2 - p1)) * (v2 - v1);
+        interpolated = true;
+        break;
+      }
+    }
+
+    // Fallback: if highest pH is within 0.15 of target, use max volume as preliminary estimate
+    if (endpointVol === null) {
+      const last = sorted[sorted.length - 1];
+      if (last.ph >= targetPh) {
+        endpointVol = last.vol;
+      }
+    }
+
+    if (endpointVol !== null) {
+      const ta = (endpointVol * norm * 75.0) / sampleVol;
+      return { endpointVol, ta, interpolated };
+    }
+    return { endpointVol: null, ta: null, interpolated: false };
+  }
+
+  function logTitrationPoint(phVal, tempVal) {
+    const vol = parseFloat(currentVolInput.value) || 0;
+    currentPoints.push({
+      vol: Number(vol.toFixed(3)),
+      ph: Number(phVal.toFixed(2)),
+      temp: Number(tempVal.toFixed(1))
+    });
+    currentPoints.sort((a, b) => a.vol - b.vol);
+
+    // Auto-increment volume for next Titrette dose
+    const step = parseFloat(dosingStepInput.value) || 0.5;
+    currentVolInput.value = (vol + step).toFixed(2);
+    updateUI();
+  }
+
+  // 5. Render Chart, Readouts & Tables
+  function updateUI() {
+    const targetPh = parseFloat(targetPhInput.value) || 8.25;
+    const norm = parseFloat(naohNormInput.value) || 0.1;
+    const sampleVol = parseFloat(sampleVolInput.value) || 5.0;
+
+    const latest = currentPoints.length > 0
+      ? currentPoints[currentPoints.length - 1]
+      : { ph: parseFloat(manualPhInput.value) || 3.48, temp: parseFloat(manualTempInput.value) || 20.4 };
+
+    livePhDisplay.innerHTML = `${latest.ph.toFixed(2)} <span style="font-size:0.9rem;color:var(--muted);">@ ${latest.temp.toFixed(1)}&deg;C</span>`;
+
+    const analysis = computeEndpointAnalysis();
+    if (analysis.ta !== null) {
+      liveTaDisplay.textContent = `${analysis.ta.toFixed(2)} g/L`;
+      endpointStatusBadge.textContent = `Endpoint Reached: ${analysis.endpointVol.toFixed(2)} mL NaOH`;
+      formulaDisplay.innerHTML = `TA = (${analysis.endpointVol.toFixed(3)} mL &times; ${norm.toFixed(4)} N &times; 75.0) / ${sampleVol.toFixed(1)} mL = <strong>${analysis.ta.toFixed(2)} g/L Tartaric Acid</strong>`;
+    } else {
+      liveTaDisplay.textContent = "-- g/L";
+      endpointStatusBadge.textContent = `Awaiting Endpoint (pH ${targetPh.toFixed(2)})`;
+      formulaDisplay.innerHTML = `TA (g/L as Tartaric Acid) = (V_endpoint [mL] &times; ${norm.toFixed(4)} N &times; 75.0) / ${sampleVol.toFixed(1)} mL &nbsp;|&nbsp; Target pH ${targetPh.toFixed(2)}`;
+    }
+
+    // Points table
+    pointCountLabel.textContent = `${currentPoints.length} point${currentPoints.length === 1 ? "" : "s"}`;
+    if (currentPoints.length === 0) {
+      pointsTableBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted); text-align:center;">No titration points logged yet.</td></tr>';
+    } else {
+      pointsTableBody.innerHTML = currentPoints.map((pt, idx) => {
+        let slope = "--";
+        if (idx > 0) {
+          const dv = pt.vol - currentPoints[idx - 1].vol;
+          const dp = pt.ph - currentPoints[idx - 1].ph;
+          if (dv > 0) slope = (dp / dv).toFixed(2);
+        }
+        const status = pt.ph >= targetPh ? '<span class="tag-endpoint">&ge; Endpoint</span>' : "Titrating";
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><strong>${pt.vol.toFixed(2)}</strong></td>
+          <td style="color:var(--primary);font-weight:700;">${pt.ph.toFixed(2)}</td>
+          <td>${pt.temp.toFixed(1)}</td>
+          <td>${slope}</td>
+          <td>${status}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    drawTitrationCurve(analysis.endpointVol, targetPh);
+    renderLedger();
+  }
+
+  function drawTitrationCurve(endpointVol, targetPh) {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { top: 24, right: 30, bottom: 42, left: 54 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    const maxVol = Math.max(8, ...currentPoints.map(p => p.vol + 1));
+    const minPh = 2.5, maxPh = 10.0;
+
+    const xScale = v => pad.left + (v / maxVol) * plotW;
+    const yScale = p => pad.top + plotH - ((p - minPh) / (maxPh - minPh)) * plotH;
+
+    // Grid lines
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+    ctx.font = "11px monospace";
+    ctx.fillStyle = "#94a3b8";
+
+    for (let p = 3; p <= 10; p += 1) {
+      const y = yScale(p);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+      ctx.fillText(p.toFixed(1), 14, y + 4);
+    }
+
+    for (let v = 0; v <= maxVol; v += 1) {
+      const x = xScale(v);
+      ctx.beginPath();
+      ctx.moveTo(x, pad.top);
+      ctx.lineTo(x, h - pad.bottom);
+      ctx.stroke();
+      ctx.fillText(v.toFixed(0) + "mL", x - 12, h - 16);
+    }
+
+    // Target pH 8.25 dashed reference line
+    const targetY = yScale(targetPh);
+    ctx.save();
+    ctx.strokeStyle = "#f43f5e";
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, targetY);
+    ctx.lineTo(w - pad.right, targetY);
+    ctx.stroke();
+    ctx.fillStyle = "#fda4af";
+    ctx.fillText(`Target pH ${targetPh.toFixed(2)}`, w - pad.right - 115, targetY - 6);
+    ctx.restore();
+
+    if (currentPoints.length === 0) return;
+
+    // Titration Curve
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    currentPoints.forEach((pt, idx) => {
+      const x = xScale(pt.vol);
+      const y = yScale(pt.ph);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Data Points
+    currentPoints.forEach(pt => {
+      const x = xScale(pt.vol);
+      const y = yScale(pt.ph);
+      ctx.fillStyle = pt.ph >= targetPh ? "#f43f5e" : "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Endpoint Marker
+    if (endpointVol !== null) {
+      const ex = xScale(endpointVol);
+      const ey = yScale(targetPh);
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(ex, ey, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#86efac";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(`Endpoint: ${endpointVol.toFixed(2)} mL`, Math.min(ex + 10, w - 140), ey + 16);
+    }
+  }
+
+  function renderLedger() {
+    if (savedLedger.length === 0) {
+      ledgerTableBody.innerHTML = '<tr><td colspan="7" style="color:var(--muted); text-align:center;">No saved runs in browser storage yet.</td></tr>';
+      return;
+    }
+    ledgerTableBody.innerHTML = savedLedger.map(row => `
+      <tr>
+        <td>${row.timestamp}</td>
+        <td><strong>${row.sampleId}</strong></td>
+        <td>${row.initialPh}</td>
+        <td>${row.endpointVol}</td>
+        <td>${row.normality}</td>
+        <td>${row.sampleVol}</td>
+        <td style="color:#fda4af; font-weight:700;">${row.ta} g/L</td>
+      </tr>
+    `).join("");
+  }
+
+  // 6. Button Actions & Simulations
+  document.getElementById("addStepVolBtn").addEventListener("click", () => {
+    const v = parseFloat(currentVolInput.value) || 0;
+    const s = parseFloat(dosingStepInput.value) || 0.5;
+    currentVolInput.value = (v + s).toFixed(2);
+  });
+
+  document.getElementById("logPointBtn").addEventListener("click", () => {
+    const ph = parseFloat(manualPhInput.value);
+    const temp = parseFloat(manualTempInput.value) || 20.0;
+    if (isNaN(ph) || ph < 0 || ph > 14) return;
+    logTitrationPoint(ph, temp);
+  });
+
+  document.getElementById("simPrintBtn").addEventListener("click", () => {
+    const vol = parseFloat(currentVolInput.value) || 0;
+    // Realistic sigmoidal approximation for red wine TA ~6.3 g/L (endpoint ~4.2 mL of 0.1N NaOH in 5 mL wine)
+    const simPh = 3.45 + 5.4 / (1 + Math.exp(-(vol - 4.1) * 1.65));
+    const simTemp = 20.4;
+    const fakeLine = `ORION A211  pH ${simPh.toFixed(2)}   ${simTemp.toFixed(1)} C   ATC`;
+    appendLog("SIM RX: " + fakeLine);
+    parseOrionPrintLine(fakeLine);
+  });
+
+  document.getElementById("simCurveBtn").addEventListener("click", () => {
+    currentPoints = [];
+    const sampleCurve = [
+      { vol: 0.0, ph: 3.46, temp: 20.3 },
+      { vol: 1.0, ph: 3.74, temp: 20.3 },
+      { vol: 2.0, ph: 4.12, temp: 20.4 },
+      { vol: 3.0, ph: 4.68, temp: 20.4 },
+      { vol: 3.5, ph: 5.25, temp: 20.4 },
+      { vol: 4.0, ph: 6.72, temp: 20.5 },
+      { vol: 4.3, ph: 8.34, temp: 20.5 },
+      { vol: 4.8, ph: 9.18, temp: 20.5 }
+    ];
+    currentPoints = sampleCurve;
+    currentVolInput.value = "5.30";
+    manualPhInput.value = "9.18";
+    if (!sampleIdInput.value.trim()) {
+      sampleIdInput.value = "PINOT-2026-LOT08";
+    }
+    appendLog("Loaded simulated wine titration curve (8 points).");
+    updateUI();
+  });
+
+  document.getElementById("resetRunBtn").addEventListener("click", () => {
+    currentPoints = [];
+    currentVolInput.value = "0.00";
+    manualPhInput.value = "3.48";
+    updateUI();
+  });
+
+  document.getElementById("commitSampleBtn").addEventListener("click", () => {
+    const analysis = computeEndpointAnalysis();
+    if (analysis.ta === null) {
+      alert("Titration has not reached the target endpoint pH yet.");
+      return;
+    }
+    const sampleId = sampleIdInput.value.trim() || `SAMPLE-${savedLedger.length + 1}`;
+    const initialPh = currentPoints.length > 0 ? currentPoints[0].ph.toFixed(2) : "--";
+    const entry = {
+      timestamp: new Date().toLocaleString(),
+      sampleId,
+      initialPh,
+      endpointVol: analysis.endpointVol.toFixed(2),
+      normality: (parseFloat(naohNormInput.value) || 0.1).toFixed(4),
+      sampleVol: (parseFloat(sampleVolInput.value) || 5.0).toFixed(1),
+      ta: analysis.ta.toFixed(2),
+      curveImg: canvas.toDataURL("image/png")
+    };
+    savedLedger.unshift(entry);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedLedger));
+    appendLog(`Saved sample "${sampleId}" -> TA = ${entry.ta} g/L Tartaric Acid.`);
+    renderLedger();
+  });
+
+  document.getElementById("clearLedgerBtn").addEventListener("click", () => {
+    if (confirm("Clear all saved wine titration runs from browser storage?")) {
+      savedLedger = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderLedger();
+    }
+  });
+
+  // 7. Formatted Excel (.XLS with Embedded Graph & Explicit Formulas) Export
+  document.getElementById("exportXlsBtn").addEventListener("click", () => {
+    const chartDataUrl = canvas.toDataURL("image/png");
+    const rowsHtml = savedLedger.map((r, idx) => {
+      const excelRow = idx + 6;
+      return `<tr>
+        <td>${r.timestamp}</td>
+        <td>${r.sampleId}</td>
+        <td>${r.initialPh}</td>
+        <td>${r.endpointVol}</td>
+        <td>${r.normality}</td>
+        <td>${r.sampleVol}</td>
+        <td>=ROUND((D${excelRow}*E${excelRow}*75)/F${excelRow}, 2)</td>
+      </tr>`;
+    }).join("");
+
+    const xlsHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+      <head><meta charset="UTF-8" /></head>
+      <body>
+        <h2>Orion Star A211 Wine Titratable Acidity (TA) Report</h2>
+        <p>Formula: TA (g/L Tartaric Acid) = (Endpoint Vol [mL] * NaOH Normality [N] * 75.0) / Sample Vol [mL]</p>
+        <table border="1" cellspacing="0" cellpadding="5">
+          <tr style="background:#1e293b;color:#ffffff;font-weight:bold;">
+            <th>Timestamp</th>
+            <th>Sample ID</th>
+            <th>Initial pH</th>
+            <th>Endpoint Vol (mL)</th>
+            <th>NaOH Normality (N)</th>
+            <th>Sample Vol (mL)</th>
+            <th>TA (g/L Tartaric)</th>
+          </tr>
+          ${rowsHtml || '<tr><td colspan="7">No saved samples yet</td></tr>'}
+        </table>
+        <br/>
+        <h3>Latest Titration Curve</h3>
+        <img src="${chartDataUrl}" width="620" height="220" />
+      </body>
+      </html>`;
+
+    const blob = new Blob([xlsHtml], { type: "application/vnd.ms-excel" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Wine_TA_Report_${new Date().toISOString().slice(0, 10)}.xls`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("exportPdfBtn").addEventListener("click", () => {
+    window.print();
+  });
+
+  // Barcode reader auto-focus helper (Enter key on scanner jumps cleanly)
+  sampleIdInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      appendLog(`Barcode/Sample ID set: ${sampleIdInput.value.trim()}`);
+      document.getElementById("logPointBtn").focus();
+    }
+  });
+
+  // Live recalculation when parameters change
+  [sampleVolInput, naohNormInput, targetPhInput].forEach(el => {
+    el.addEventListener("input", updateUI);
+  });
+
+  // Initialize on page load
+  initEnvironmentCheck();
+  updateUI();
+</script>
+</body>
+</html>
